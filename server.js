@@ -75,7 +75,9 @@ app.get("/health", (_req, res) => {
 
 app.get("/internal", (req, res) => {
   const ip = req.socket.remoteAddress || "";
-  if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(ip)) {
+  const local = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(ip);
+  const proxied = req.headers["x-forwarded-for"] || req.headers["forwarded"] || req.headers["x-real-ip"];
+  if (!local || proxied) {
     return res.status(403).type("text/plain").send("Forbidden");
   }
   res.type("text/plain").send(
